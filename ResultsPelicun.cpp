@@ -93,6 +93,7 @@ ResultsPelicun::ResultsPelicun(QWidget *parent)
     QHBoxLayout *layout = new QHBoxLayout();
     layout->addWidget(tabWidget,1);
     mLeft = true;
+    dataType = 0;   // was uninitialized: saved as garbage in uqResults on Linux
     col1 = 0;
     col2 = 0;
     this->setLayout(layout);
@@ -128,7 +129,7 @@ void ResultsPelicun::clear(void)
     theNames.clear();
     theMeans.clear();
     theStdDevs.clear();
-    
+    dataType = 0;
 }
 
 
