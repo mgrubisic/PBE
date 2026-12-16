@@ -162,6 +162,7 @@ WorkflowAppPBE::WorkflowAppPBE(RemoteService *theService, QWidget *parent)
 	    this,SLOT(fatalMessage(QString)));
     connect(localApp,SIGNAL(runComplete()),
 	    this, SLOT(runComplete()));        
+    connect(localApp, SIGNAL(runComplete()), this, SIGNAL(sendLocalRunComplete())); // CLI waits on this
     connect(localApp, SIGNAL(processResults(QString &)),
             this, SLOT(processResults(QString &)));
     
@@ -469,6 +470,12 @@ WorkflowAppPBE::outputToJSON(QJsonObject &jsonObjectTop) {
 
     jsonObjectTop["Applications"]=apps;
 
+    // results in their own object, as quoFEM and EE-UQ (CI compares uqResults)
+    QJsonObject uqResObj;
+    if (theResults->outputToJSON(uqResObj) == false)
+      return false;
+    jsonObjectTop["uqResults"]=uqResObj;
+
     QJsonObject defaultValues;
     defaultValues["workflowInput"]=QString("scInput.json");    
     defaultValues["filenameAIM"]=QString("AIM.json");
@@ -511,6 +518,7 @@ WorkflowAppPBE::clear(void)
 {
     theGI->clear();
     theSIM_Selection->clear();
+    theResults->clear();
 }
 
 bool
@@ -594,6 +602,13 @@ WorkflowAppPBE::inputFromJSON(QJsonObject &jsonObject)
 
     if (theDLModelSelection->inputFromJSON(jsonObject) == false)
       this->errorMessage("PBE: failed to read PRF Method data");    
+
+    // results saved in uqResults (files without them: nothing to show)
+    if (jsonObject.value("uqResults").isObject()) {
+      QJsonObject uqRes = jsonObject.value("uqResults").toObject();
+      if (uqRes.contains("resultType") && theResults->inputFromJSON(uqRes) == false)
+        this->errorMessage("PBE: failed to read RES data");
+    }
     /*
     if (jsonObject.contains("DL")) {
         QJsonObject jsonObjLossModel = jsonObject["DL"].toObject();
@@ -682,6 +697,7 @@ WorkflowAppPBE::setUpForApplicationRun(QString &workingDir, QString &subDir) {
 	QString msg("The Program stopped, it was about to recursivily remove: ");
 	msg += tmpDirectory;
 	fatalMessage(msg);
+	emit sendLocalRunComplete(); // run never starts; CLI waits on this
 	return;	
       }      
     } 
@@ -705,7 +721,8 @@ WorkflowAppPBE::setUpForApplicationRun(QString &workingDir, QString &subDir) {
 
     QFile file(inputFile);
     if (!file.open(QFile::WriteOnly | QFile::Text)) {
-        //errorMessage();
+        errorMessage(QString("Workflow Failed to start, could not write ") + inputFile);
+        emit sendLocalRunComplete(); // run never starts; CLI waits on this
         return;
     }
 
@@ -715,6 +732,7 @@ WorkflowAppPBE::setUpForApplicationRun(QString &workingDir, QString &subDir) {
     QJsonObject json;
     if (this->outputToJSON(json) == false) {
         this->errorMessage("WorkflowApp - failed in outputToJson");
+        emit sendLocalRunComplete(); // run never starts; CLI waits on this
         return;
     }    
 

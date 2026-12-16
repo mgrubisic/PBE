@@ -17,6 +17,7 @@
 #include "WorkflowAppPBE.h"
 #include <TapisV3.h>
 #include <GoogleAnalytics.h>
+#include <WorkflowCLI.h>
 #include <Utils/FileOperations.h>
 #include <Utils/SimCenterConfigFile.h>
 
@@ -134,6 +135,17 @@ int main(int argc, char *argv[])
   //QString messageBoardURL("https://simcenter-messageboard.designsafe-ci.org/smf/index.php?board=7.0");
   QString messageBoardURL("https://github.com/orgs/NHERI-SimCenter/discussions/categories/pbe");  
   mainWindow.setFeedbackURL(messageBoardURL);
+
+  //
+  // command line: PBE [-t sec] [-o out.json] input.json runs the workflow without the GUI loop
+  // (used by CI); exit code 0 results produced, nonzero failure (see WorkflowCLI)
+  //
+
+  if (argc > 1) {
+    logToFile = true;
+    WorkflowCLI cli(&mainWindow, theInputApp);
+    return cli.parseAndRun(argc, argv);
+  }
 
   //
   // move remote interface to a thread

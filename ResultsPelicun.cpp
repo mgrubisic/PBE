@@ -189,8 +189,7 @@ ResultsPelicun::outputToJSON(QJsonObject &jsonObject)
     for (int row = 0; row < numRow; ++row) {
         for (int column = 0; column < numCol; ++column) {
             QTableWidgetItem *theItem = spreadsheet->item(row,column);
-            QString textData = theItem->text();
-            dataArray.append(textData.toDouble());
+            dataArray.append(theItem != NULL ? theItem->text().toDouble() : 0.0);
         }
     }
     QApplication::restoreOverrideCursor();
@@ -719,6 +718,11 @@ int ResultsPelicun::processResults(QString &inputFileName,
         double DV_max = std::stod(tokenMax.c_str(), &sz);
 
         theHeadings << DV_name;
+
+        // summary kept for outputToJSON (saved in uqResults, compared by CI)
+        theNames << DV_name;
+        theMeans.append(DV_mean);
+        theStdDevs.append(DV_stdDev);
 
         if (resultsToShow.contains(DV_name)) {
 

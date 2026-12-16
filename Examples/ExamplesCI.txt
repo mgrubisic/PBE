@@ -1,0 +1,6 @@
+# examples run by CI (.github/workflows/build.yml); results compared with <example>/out/runSave.json
+# pbdl-0000: Gamma/Chisquare/Exponential/Discrete RVs with the Dakota engine (not supported)
+pbdl-0001
+pbdl-0002
+pbdl-0003
+pbdl-0004
