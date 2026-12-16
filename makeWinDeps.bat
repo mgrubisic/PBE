@@ -4,7 +4,7 @@ setlocal enabledelayedexpansion
 :: Usage: makeWinDeps.bat
 :: Builds QuaZip against Qt6 and installs into DEPS\
 
-set "QT=C:\Qt6\6.10.2\msvc2022_64"
+if not defined QT set "QT=C:\Qt6\6.10.2\msvc2022_64"
 set "PREFIX=%CD%\DEPS"
 
 :: ---- Clone QuaZip if not present ----

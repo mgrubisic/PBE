@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-QT=/Users/fmckenna/Qt/6.10.1/macos
+QT="${QT:-/Users/fmckenna/Qt/6.10.1/macos}"   # env QT overrides (CI)
 PREFIX=$(pwd)/DEPS
 ARCH=""
 
@@ -38,7 +38,7 @@ mkdir -p "$PREFIX"
 
 if [ ! -d "quazip" ]; then
     echo "--- Cloning QuaZIP repository ---"
-    git clone https://github.com/stachenov/quazip.git
+    git clone --branch v1.5 --depth 1 https://github.com/stachenov/quazip.git
 fi
 
 cd quazip
